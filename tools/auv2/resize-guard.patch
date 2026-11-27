@@ -1,0 +1,15 @@
+--- a/src/detail/auv2/wrappedview.asinclude.mm
++++ b/src/detail/auv2/wrappedview.asinclude.mm
+@@ -212,6 +212,12 @@
+ - (void)setFrame:(NSRect)newSize
+ {
++  // Logic can repeatedly echo the current NSView frame back to this wrapper.
++  // Do not feed an unchanged frame to CLAP gui->set_size(): that can provoke
++  // another resize and continuous repaint in embedded plugin editors.
++  // Keep the existing behavior for every actual frame or origin change.
++  if (NSEqualRects([self frame], newSize)) return;
++
+   [super setFrame:newSize];
+   const auto mainThreadMutex = ui._mainThreadMutex;
+   const ausdk::AUEntryGuard mainThreadGuard(mainThreadMutex.get());
+   if (canary)
